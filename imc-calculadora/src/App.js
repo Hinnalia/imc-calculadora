@@ -7,6 +7,7 @@ function App() {
   const [weight, setWeight] = useState("");
   const [height, setHeight] = useState("");
   const [bmi, setBmi] = useState(null);
+  const [category, setCategory] = useState("");
 
   const texts = {
     PT: {
@@ -17,6 +18,12 @@ function App() {
       result: "Seu IMC é:",
       metric: "Métrico",
       imperial: "Imperial",
+      categories: [
+        { max: 18.5, text: "Abaixo do peso", color: "text-yellow-500" },
+        { max: 24.9, text: "Normal", color: "text-green-500" },
+        { max: 29.9, text: "Sobrepeso", color: "text-orange-500" },
+        { max: Infinity, text: "Obesidade", color: "text-red-500" },
+      ],
     },
     ENG: {
       title: "BMI Calculator",
@@ -26,6 +33,12 @@ function App() {
       result: "Your BMI is:",
       metric: "Metric",
       imperial: "Imperial",
+      categories: [
+        { max: 18.5, text: "Underweight", color: "text-yellow-500" },
+        { max: 24.9, text: "Normal", color: "text-green-500" },
+        { max: 29.9, text: "Overweight", color: "text-orange-500" },
+        { max: Infinity, text: "Obesity", color: "text-red-500" },
+      ],
     },
   };
 
@@ -39,7 +52,12 @@ function App() {
       bmiValue = (weight / (height * height)) * 703;
     }
 
-    setBmi(bmiValue.toFixed(2));
+    const roundedBmi = bmiValue.toFixed(2);
+    setBmi(roundedBmi);
+
+    // Determinar categoria
+    const cat = texts[language].categories.find((c) => roundedBmi <= c.max);
+    setCategory(cat);
   };
 
   const toggleLanguage = () => {
@@ -116,19 +134,10 @@ function App() {
         {bmi && (
           <div className="mt-8 text-center">
             <p className="text-lg font-semibold">{texts[language].result}</p>
-            <p
-              className={`text-4xl font-extrabold mt-2 ${
-                bmi < 18.5
-                  ? "text-yellow-500"
-                  : bmi < 25
-                  ? "text-green-500"
-                  : bmi < 30
-                  ? "text-orange-500"
-                  : "text-red-500"
-              }`}
-            >
+            <p className={`text-4xl font-extrabold mt-2 ${category.color}`}>
               {bmi}
             </p>
+            <p className="text-xl font-semibold mt-1">{category.text}</p>
           </div>
         )}
       </div>
